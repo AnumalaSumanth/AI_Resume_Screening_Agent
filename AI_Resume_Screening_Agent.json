@@ -39,8 +39,7 @@
         -80
       ],
       "id": "4d4518f2-b221-4ce1-99eb-8f8a3b282bbb",
-      "name": "On form submission",
-      "webhookId": "715ac869-869b-4319-9bc7-2f38eab1f1d6"
+      "name": "On form submission"
     },
     {
       "parameters": {
@@ -54,13 +53,7 @@
         160
       ],
       "id": "284dde44-4eee-45f6-8329-1148730a81ba",
-      "name": "OpenRouter Chat Model",
-      "credentials": {
-        "openRouterApi": {
-          "id": "czidyUikWehjbX0e",
-          "name": "OpenRouter account 2"
-        }
-      }
+      "name": "OpenRouter Chat Model"
     },
     {
       "parameters": {
@@ -217,13 +210,7 @@
         -176
       ],
       "id": "c3c6a85c-6658-40c7-bee3-5daa5617885a",
-      "name": "shortlisted_students",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "W3FxHzXdaZryqo21",
-          "name": "Google Sheets account 2"
-        }
-      }
+      "name": "shortlisted_students"
     },
     {
       "parameters": {
@@ -302,13 +289,7 @@
         16
       ],
       "id": "1502ff9f-d5a7-4a1f-bd8d-4016da689e68",
-      "name": "Rejected_students",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "W3FxHzXdaZryqo21",
-          "name": "Google Sheets account 2"
-        }
-      }
+      "name": "Rejected_students"
     },
     {
       "parameters": {
@@ -358,13 +339,7 @@
         -176
       ],
       "id": "ced0bbb8-46cf-4284-b764-f695d0aa1a32",
-      "name": "job description",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "W3FxHzXdaZryqo21",
-          "name": "Google Sheets account 2"
-        }
-      }
+      "name": "job description"
     },
     {
       "parameters": {
@@ -395,14 +370,7 @@
         16
       ],
       "id": "01d92552-2dab-4b1c-94e5-fd56cd35bf5f",
-      "name": "Applicant",
-      "webhookId": "1d9afa62-13e1-41cf-9e96-dc62795e6388",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "qPMPwzqgv0IDcpN9",
-          "name": "Gmail account"
-        }
-      }
+      "name": "Applicant"
     },
     {
       "parameters": {
@@ -418,14 +386,7 @@
         -176
       ],
       "id": "494c5be0-5641-4eff-b64b-3f6636e4de33",
-      "name": "HR",
-      "webhookId": "82cdc73c-1785-4e05-8582-818f938a5987",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "qPMPwzqgv0IDcpN9",
-          "name": "Gmail account"
-        }
-      }
+      "name": "HR"
     },
     {
       "parameters": {
@@ -441,14 +402,7 @@
         -176
       ],
       "id": "b4f40b43-cf76-4aba-b2e9-695189dac6b7",
-      "name": "Applicant1",
-      "webhookId": "00d8c590-a4ce-47f2-a507-5bdc98ca169b",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "qPMPwzqgv0IDcpN9",
-          "name": "Gmail account"
-        }
-      }
+      "name": "Applicant1"
     }
   ],
   "pinData": {},
@@ -595,11 +549,9 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "985a0f19-2b70-41ef-900f-5cab8a86f740",
   "meta": {
-  "templateCredsSetupCompleted": false
-},
+    "templateCredsSetupCompleted": false
+  },
   "nodeGroups": [],
-  "id": "HDOAy8mk694kpBHM",
   "tags": []
 }
