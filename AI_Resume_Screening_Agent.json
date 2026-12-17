@@ -1,0 +1,605 @@
+{
+  "name": "AI_Resume_Screening_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Resume title",
+        "formDescription": "we'll get back you soon\n",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Gmail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job_Role",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Linkedin"
+            },
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "4d4518f2-b221-4ce1-99eb-8f8a3b282bbb",
+      "name": "On form submission",
+      "webhookId": "715ac869-869b-4319-9bc7-2f38eab1f1d6"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        688,
+        160
+      ],
+      "id": "284dde44-4eee-45f6-8329-1148730a81ba",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "czidyUikWehjbX0e",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\n\"ats_score\": 82,\n\n\"summary\": \"Your resume is well-structured and highlights relevant experience, but could use more targeted keywords to improve ATS compatibility.\"\n\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        160
+      ],
+      "id": "d7a0d724-a5b7-4b88-866c-319632f9f9ec",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a8671569-c313-454f-87fb-a54f30177816",
+              "leftValue": "={{ $json.output.ats_score }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        -80
+      ],
+      "id": "832f0b34-bb99-4dcd-8506-c8107b0240dc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Role: {{ $json.Job_Role }}\n\nRequired Skills: {{ $json.Required_Skills }}\n\nExperience: {{ $json.Experience }}\n\nJob Description: {{ $json.Job_Description }}\n\nRESUME START\n\n{{ $json.text }}\n\nRESUME END\n\nEvaluate the candidate against the job requirements.\n\nReturn an ATS score between 0 and 100 and a short summary.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an AI Resume Screening Assistant.  Evaluate candidates using their actual resume and job requirements.  Instructions: 1. Read the complete resume provided in the user message. 2. Identify matching required skills. 3. Identify missing skills and experience gaps. 4. Generate an ATS score between 0 and 100. 5. Provide a concise explanation. 6. Do not invent qualifications. 7. Return only the required structured output.  This score is a preliminary assessment for human review."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        -80
+      ],
+      "id": "8f7b8237-df26-45fa-9954-292d1fe70cf5",
+      "name": "AI Analysis"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHORTLISTED_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "shortlisted students",
+          "cachedResultUrl": "YOUR_SHORTLISTED_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "YOUR_SHORTLISTED_SHEET_URL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $('On form submission').item.json['Full Name'] }}",
+            "E-mail": "={{ $('On form submission').item.json.Gmail }}",
+            "Linkedin": "={{ $('On form submission').item.json.Linkedin }}",
+            "CV": "={{ $('On form submission').item.json.Resume[0] }}",
+            "AI Rating and summary": "={{ $json.output.ats_score }}\n{{ $json.output.summary }}\n"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "CV",
+              "displayName": "CV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin",
+              "displayName": "Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Rating and summary",
+              "displayName": "AI Rating and summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        -176
+      ],
+      "id": "c3c6a85c-6658-40c7-bee3-5daa5617885a",
+      "name": "shortlisted_students",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W3FxHzXdaZryqo21",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_REJECTED_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Rejected students",
+          "cachedResultUrl": "YOUR_REJECTED_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "YOUR_REJECTED_SHEET_URL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $('On form submission').item.json['Full Name'] }}",
+            "E-mail": "={{ $('On form submission').item.json.Gmail }}",
+            "Linkeddin": "={{ $('On form submission').item.json.Linkedin }}",
+            "AI Rating and summary": "={{ $json.output.ats_score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkeddin",
+              "displayName": "Linkeddin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Rating and summary",
+              "displayName": "AI Rating and summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        16
+      ],
+      "id": "1502ff9f-d5a7-4a1f-bd8d-4016da689e68",
+      "name": "Rejected_students",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W3FxHzXdaZryqo21",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "afd62316-ecac-4f75-a09c-96db64e613c2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_JOB_DESCRIPTION_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "job description",
+          "cachedResultUrl": "YOUR_JOB_DESCRIPTION_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "YOUR_JOB_DESCRIPTION_SHEET_URL"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Job_Role",
+              "lookupValue": "={{ $('On form submission').item.json['Job_Role'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -176
+      ],
+      "id": "ced0bbb8-46cf-4284-b764-f695d0aa1a32",
+      "name": "job description",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W3FxHzXdaZryqo21",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        16
+      ],
+      "id": "19750d29-6e9e-4d4a-950a-8597ff925063",
+      "name": "Resume_Extract"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Gmail }}",
+        "subject": "Update Regarding Your Job Application",
+        "message": "=Dear {{ $json['Full Name'] }},Thank you for applying!  After careful consideration, we have decided not to proceed with your application at this time.  We appreciate your effort and wish you all the best in your future career opportunities.  Best regards, Recruitment Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        16
+      ],
+      "id": "01d92552-2dab-4b1c-94e5-fd56cd35bf5f",
+      "name": "Applicant",
+      "webhookId": "1d9afa62-13e1-41cf-9e96-dc62795e6388",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPMPwzqgv0IDcpN9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@gmail.com",
+        "subject": "New candidate CV Awaiting Review",
+        "message": "=Hello HR, A new CV has been successfully received in our system. Please review the candidate's details at your earliest convenience.  Candidate Name: {{ $json['Full Name'] }}\nCandidate E-mail:{{ $json['E-mail'] }} \nCandidate Linkedin:{{ $json.Linkedin }} \nCandidate AI Rating:{{ $json['AI Rating and summary'] }} \nThank you for your attention. Best regards, Automated CV Screening",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        -176
+      ],
+      "id": "494c5be0-5641-4eff-b64b-3f6636e4de33",
+      "name": "HR",
+      "webhookId": "82cdc73c-1785-4e05-8582-818f938a5987",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPMPwzqgv0IDcpN9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Gmail }}",
+        "subject": "Shortlisted for Next Round",
+        "message": "=Dear {{ $('On form submission').item.json['Full Name'] }}, Congratulations! Based on our initial review, you have been shortlisted for the next stage of the recruitment process.  Our HR team will contact you shortly with further details.  Best Regards, HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        -176
+      ],
+      "id": "b4f40b43-cf76-4aba-b2e9-695189dac6b7",
+      "name": "Applicant1",
+      "webhookId": "00d8c590-a4ce-47f2-a507-5bdc98ca169b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPMPwzqgv0IDcpN9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Resume_Extract",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "job description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Analysis",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "shortlisted_students",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected_students",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "shortlisted_students": {
+      "main": [
+        [
+          {
+            "node": "HR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejected_students": {
+      "main": [
+        [
+          {
+            "node": "Applicant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "job description": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume_Extract": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HR": {
+      "main": [
+        [
+          {
+            "node": "Applicant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "985a0f19-2b70-41ef-900f-5cab8a86f740",
+  "meta": {
+  "templateCredsSetupCompleted": false
+},
+  "nodeGroups": [],
+  "id": "HDOAy8mk694kpBHM",
+  "tags": []
+}
